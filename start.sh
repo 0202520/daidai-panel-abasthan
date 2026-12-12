@@ -36,4 +36,13 @@ fi
 export TZ=Asia/Shanghai
 export SERVER_PORT="${PORT:-5700}"
 export SERVER_HOST="0.0.0.0"
-exec ./daidai-linux-amd64
+# Free tier is 512MB; keep Go heap in check so the platform does not OOM-kill.
+export GOMEMLIMIT="${GOMEMLIMIT:-400MiB}"
+echo "Starting Daidai Panel on port $SERVER_PORT (PORT=${PORT:-unset})..."
+./daidai-linux-amd64
+code=$?
+echo "Daidai Panel exited with code $code"
+# Keep the container alive briefly so the exit reason stays visible in logs
+# instead of an instant silent restart loop.
+sleep 30
+exit $code
