@@ -8,6 +8,28 @@ if [ ! -x ./daidai-linux-amd64 ]; then
   rm -f daidai.tar.gz
   chmod +x daidai-linux-amd64 ddp 2>/dev/null || true
 fi
+
+# Node.js runtime: the panel executor looks up `node` in PATH for .js scripts,
+# but the Abasthan Python image has no Node. Download the official Node 20 LTS
+# tarball once and put it on PATH. Failure here must not block panel startup
+# (Python scripts should still run), so warn instead of exiting.
+NODE_VERSION="v20.20.2"
+NODE_DIR="$PWD/node-$NODE_VERSION-linux-x64"
+if [ ! -x "$NODE_DIR/bin/node" ]; then
+  echo "Downloading Node.js $NODE_VERSION..."
+  if curl -fsSL -o node.tar.gz "https://nodejs.org/dist/$NODE_VERSION/node-$NODE_VERSION-linux-x64.tar.gz" \
+     && tar -xzf node.tar.gz; then
+    rm -f node.tar.gz
+  else
+    echo "WARNING: Node.js download/extract failed; .js scripts will not run."
+    rm -f node.tar.gz
+  fi
+fi
+if [ -x "$NODE_DIR/bin/node" ]; then
+  export PATH="$NODE_DIR/bin:$PATH"
+  echo "Node.js ready: $(node -v 2>/dev/null || echo 'binary present but failed to run')"
+fi
+
 export TZ=Asia/Shanghai
 export SERVER_PORT="${PORT:-5700}"
 export SERVER_HOST="0.0.0.0"
