@@ -1,7 +1,7 @@
 FROM docker.io/whyour/qinglong:latest
 ENV TZ=Asia/Shanghai
 ENV QlBaseUrl=/
-ENV QlPort=3000
+ENV QlPort=5700
 ENV QL_DIR=/ql
 ENV PNPM_HOME=/root/.local/share/pnpm
 ENV PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/root/.local/share/pnpm:/root/.local/share/pnpm/global/5/node_modules
