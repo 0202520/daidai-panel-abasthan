@@ -9,4 +9,6 @@ ENV NODE_PATH=/usr/local/bin:/usr/local/pnpm-global/5/node_modules:/usr/local/li
 ENV LANG=C.UTF-8
 EXPOSE 3000
 WORKDIR /ql
-ENTRYPOINT ["./docker/docker-entrypoint.sh"]
+COPY ql-start.sh /ql/ql-start.sh
+RUN chmod +x /ql/ql-start.sh
+ENTRYPOINT ["/bin/bash", "/ql/ql-start.sh"]
