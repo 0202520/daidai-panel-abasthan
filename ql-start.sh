@@ -2,11 +2,25 @@
 export QL_DIR=/ql
 export QlPort=5700
 cd /ql
-./docker/docker-entrypoint.sh &
+ls /ql > /tmp/ql-ls.txt 2>&1
+ls /ql/back 2>/dev/null | head -20 >> /tmp/ql-ls.txt
+./docker/docker-entrypoint.sh > /tmp/ql.log 2>&1 &
 echo "[proxy] qinglong entrypoint started, proxy 3000 -> 5700"
 exec python3 - <<'PY'
-import http.client
+import http.client, subprocess, html
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+def diag():
+    out = []
+    for name, cmd in [('ls', 'cat /tmp/ql-ls.txt'), ('ps', 'ps aux | head -20'),
+                      ('listen', 'netstat -tlnp 2>/dev/null || cat /proc/net/tcp'),
+                      ('ql.log', 'tail -60 /tmp/ql.log')]:
+        try:
+            r = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=10)
+            out.append(f"== {name} ==\n{r.stdout}{r.stderr}")
+        except Exception as e:
+            out.append(f"== {name} == {e}")
+    return html.escape("\n".join(out))
 
 class H(BaseHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'
@@ -28,7 +42,7 @@ class H(BaseHTTPRequestHandler):
             if self.command != 'HEAD':
                 self.wfile.write(data)
         except Exception:
-            msg = b'<html><body><h3>Qinglong is starting, please refresh in a minute...</h3></body></html>'
+            msg = ('<html><body><h3>Qinglong is starting...</h3><pre>' + diag() + '</pre></body></html>').encode()
             self.send_response(503)
             self.send_header('Content-Type', 'text/html; charset=utf-8')
             self.send_header('Content-Length', str(len(msg)))
