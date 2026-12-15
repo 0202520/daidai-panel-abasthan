@@ -37,8 +37,8 @@ export TZ=Asia/Shanghai
 export SERVER_PORT="${PORT:-3000}"
 export SERVER_HOST="0.0.0.0"
 # Free tier is 512MB; keep Go heap in check so the platform does not OOM-kill.
-export GOMEMLIMIT="${GOMEMLIMIT:-256MiB}"
-export NODE_OPTIONS="${NODE_OPTIONS:---max-old-space-size=128}"
+export GOMEMLIMIT="${GOMEMLIMIT:-384MiB}"
+export NODE_OPTIONS="${NODE_OPTIONS:---max-old-space-size=192}"
 echo "Starting Daidai Panel on port $SERVER_PORT (PORT=${PORT:-unset})..."
 # Restart the panel in-process instead of exiting: exiting counts as a
 # container crash on Abasthan (52 crashes -> platform stops the app).
