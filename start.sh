@@ -34,7 +34,7 @@ if [ -x "$NODE_DIR/bin/node" ]; then
 fi
 
 export TZ=Asia/Shanghai
-export SERVER_PORT="${PORT:-5700}"
+export SERVER_PORT="${PORT:-3000}"
 export SERVER_HOST="0.0.0.0"
 # Free tier is 512MB; keep Go heap in check so the platform does not OOM-kill.
 export GOMEMLIMIT="${GOMEMLIMIT:-256MiB}"
